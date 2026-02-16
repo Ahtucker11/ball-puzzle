@@ -1,0 +1,34 @@
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0f0f23;font-family:'Segoe UI',Tahoma,sans-serif;user-select:none}
+#app{display:flex;height:100vh}
+#sidebar{width:200px;background:linear-gradient(180deg,#1a1a3e,#12122a);border-right:2px solid #2a2a5a;padding:10px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+#sidebar h1{color:#fff;font-size:16px;text-align:center;margin-bottom:2px}
+#levelInfo{text-align:center;padding:4px;background:rgba(255,255,255,0.04);border-radius:6px}
+#levelNum{color:#7fa4d4;font-size:11px;font-weight:600}
+#levelName{color:#ffd700;font-size:12px}
+#scoreBar{display:flex;justify-content:space-between;padding:4px 6px;background:rgba(255,255,255,0.04);border-radius:6px;font-size:11px}
+#coinCount{color:#ffd700}
+#totalScore{color:#aab}
+.sl{color:#667;font-size:9px;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.pb{display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:6px;color:#fff;cursor:pointer;transition:all 0.15s;font-size:12px}
+.pb:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.25);transform:translateX(2px)}
+.pb.selected{background:rgba(100,200,255,0.15);border-color:rgba(100,200,255,0.5);box-shadow:0 0 8px rgba(100,200,255,0.2)}
+.pd{width:20px;height:20px;border-radius:4px;flex-shrink:0}
+.ctrls{display:flex;gap:4px;margin-top:auto}
+.ctrls button{flex:1;padding:8px 4px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s}
+#testBtn{background:#27ae60;color:#fff}
+#testBtn:hover{background:#2ecc71}
+#testBtn.active{background:#e74c3c}
+#testBtn.active:hover{background:#c0392b}
+#resetBtn{background:#2c3e50;color:#bdc3c7}
+#resetBtn:hover{background:#34495e;color:#fff}
+.navBtns{display:flex;gap:4px}
+.navBtns button{flex:1;padding:6px;border:none;border-radius:6px;font-size:12px;cursor:pointer;transition:all 0.15s}
+#levelsBtn{background:#2c3e50;color:#bdc3c7}
+#levelsBtn:hover{background:#34495e;color:#fff}
+#shopBtn{background:#6c3483;color:#d7bde2}
+#shopBtn:hover{background:#7d3c98;color:#fff}
+.ht{color:#556;font-size:9px;line-height:1.4;padding:4px 0;border-top:1px solid rgba(255,255,255,0.05)}
+.ht kbd{background:rgba(255,255,255,0.1);padding:0 3px;border-radius:2px;font-family:monospace}
+#gameArea{flex:1;display:flex;align-items:center;justify-content:center;padding:10px}
+canvas{border-radius:8px;box-shadow:0 0 30px rgba(0,0,0,0.5);cursor:crosshair}

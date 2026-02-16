@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ball Puzzle</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+        <div id="sidebar">
+            <h1>Ball Puzzle</h1>
+            <div id="levelInfo">
+                <div id="levelNum">Level 1</div>
+                <div id="levelName">"First Steps"</div>
+            </div>
+            <div id="scoreBar"><span id="coinCount">0/0</span><span id="totalScore">Score: 0</span></div>
+            <div class="sl">Pieces</div>
+            <div class="pb" data-type="platform">
+                <div class="pd" style="background:#2ecc71"></div><span>Platform</span>
+            </div>
+            <div class="pb" data-type="ramp">
+                <div class="pd" style="background:#e67e22"></div><span>Ramp</span>
+            </div>
+            <div class="pb" data-type="spring">
+                <div class="pd" style="background:#9b59b6"></div><span>Spring</span>
+            </div>
+            <div class="pb" data-type="fan">
+                <div class="pd" style="background:#3498db"></div><span>Fan</span>
+            </div>
+            <div class="pb" data-type="bumper">
+                <div class="pd" style="background:#e84393"></div><span>Bumper</span>
+            </div>
+            <div class="pb" data-type="portal">
+                <div class="pd" style="background:#6c5ce7"></div><span>Portal</span>
+            </div>
+            <div class="pb" data-type="conveyor">
+                <div class="pd" style="background:#fdcb6e"></div><span>Conveyor</span>
+            </div>
+            <div class="pb" data-type="blackhole">
+                <div class="pd" style="background:#000;border:1px solid #555"></div><span>Black Hole</span>
+            </div>
+            <div class="ctrls">
+                <button id="testBtn">&#9654; Test</button>
+                <button id="resetBtn">&#8634; Reset</button>
+            </div>
+            <div class="navBtns">
+                <button id="levelsBtn">Levels</button>
+                <button id="shopBtn">Shop</button>
+            </div>
+            <div class="ht"><kbd>R</kbd> Rotate &bull; Click to place/pick up &bull; <kbd>X</kbd> Remove</div>
+        </div>
+        <div id="gameArea"><canvas id="game"></canvas></div>
+    </div>
+    <script type="module" src="src/main.js"></script>
+</body>
+
+</html>

@@ -55,6 +55,7 @@ canvas{border-radius:8px;box-shadow:0 0 30px rgba(0,0,0,0.5);cursor:crosshair}
     <div class="pb" data-type="bumper"><div class="pd" style="background:#e84393"></div><span>Bumper</span></div>
     <div class="pb" data-type="portal"><div class="pd" style="background:#6c5ce7"></div><span>Portal</span></div>
     <div class="pb" data-type="conveyor"><div class="pd" style="background:#fdcb6e"></div><span>Conveyor</span></div>
+    <div class="pb" data-type="blackhole"><div class="pd" style="background:#000;border:1px solid #555"></div><span>Black Hole</span></div>
     <div class="ctrls">
       <button id="testBtn" onclick="toggleTest()">&#9654; Test</button>
       <button id="resetBtn" onclick="resetTest()">&#8634; Reset</button>
@@ -73,6 +74,7 @@ const CELL=40,COLS=18,ROWS=12,PAD=20;
 const CW=COLS*CELL+PAD*2,CH=ROWS*CELL+PAD*2;
 const GRAV=820,BNC=0.5,SFRIC=0.012,BR=10;
 const SPRING_V=680,FAN_F=1400,CONV_F=400,SUBS=8;
+const BH_FORCE=2500000,BH_R=120;
 
 const PD={
   platform:{w:3,h:1,color:'#2ecc71',dk:'#219150'},
@@ -81,7 +83,8 @@ const PD={
   fan:{w:1,h:1,color:'#3498db',dk:'#2176a9'},
   bumper:{w:1,h:1,color:'#e84393',dk:'#b83279'},
   portal:{w:1,h:1,color:'#6c5ce7',dk:'#4834a8'},
-  conveyor:{w:3,h:1,color:'#fdcb6e',dk:'#c9a63a'}
+  conveyor:{w:3,h:1,color:'#fdcb6e',dk:'#c9a63a'},
+  blackhole:{w:2,h:2,color:'#000000',dk:'#111111'}
 };
 
 // ===== SHOP DATA =====
@@ -131,6 +134,13 @@ const LEVELS=[
     lasers:[{type:'h',r:5,c1:4,c2:12},{type:'v',c:15,r1:6,r2:11}],
     glass:[{c:6,r:10,w:6,h:1}],
     coins:[{c:2,r:2},{c:5,r:1},{c:10,r:4},{c:9,r:9},{c:14,r:10},{c:17,r:5}],
+    start:{c:0,r:0},goal:{c:17,r:11}},
+  {name:"Event Horizon",
+    walls:[{c:0,r:6,w:4,h:1},{c:14,r:6,w:4,h:1}],
+    lava:[{c:4,r:4,w:10,h:4}],
+    lasers:[],
+    glass:[],
+    coins:[{c:0,r:8},{c:17,r:4},{c:9,r:2},{c:9,r:9}],
     start:{c:0,r:0},goal:{c:17,r:11}}
 ];
 
@@ -285,6 +295,15 @@ function resPieces(){
       }
     }
     // portal: no collision body
+    else if(p.type==='blackhole'){
+      const r=pr(p),cx2=r.x+r.w/2,cy2=r.y+r.h/2;
+      const dx=cx2-ball.x,dy=cy2-ball.y,dist2=dx*dx+dy*dy;
+      if(dist2<BH_R*BH_R && dist2>100){
+        const f=BH_FORCE/dist2,d=Math.sqrt(dist2);
+        ball.vx+=dx/d*f*(1/60);ball.vy+=dy/d*f*(1/60); // Apply impulse
+        if(d<BR+10){kill();return;} // Too close - spaghettification!
+      }
+    }
   }
 }
 
@@ -401,8 +420,22 @@ function drawFan(p,a){const r=pr(p);cx.save();cx.globalAlpha=a||1;cx.translate(r
 function drawBumper(p,a){const r=pr(p),cx2=r.x+r.w/2,cy2=r.y+r.h/2,bR=r.w/2-2,ht=Math.max(0,1-(performance.now()-(p.hit||0))/200);cx.save();cx.globalAlpha=a||1;if(ht>0){cx.save();cx.globalAlpha=ht*.4;cx.fillStyle='#ff69b4';cx.beginPath();cx.arc(cx2,cy2,bR+6,0,Math.PI*2);cx.fill();cx.restore();}cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.arc(cx2+2,cy2+2,bR,0,Math.PI*2);cx.fill();const bg=cx.createRadialGradient(cx2-2,cy2-2,1,cx2,cy2,bR);bg.addColorStop(0,'#ff85b8');bg.addColorStop(.7,'#e84393');bg.addColorStop(1,'#b83279');cx.fillStyle=bg;cx.beginPath();cx.arc(cx2,cy2,bR,0,Math.PI*2);cx.fill();cx.strokeStyle='rgba(255,255,255,.25)';cx.lineWidth=1.5;cx.beginPath();cx.arc(cx2,cy2,bR-2,0,Math.PI*2);cx.stroke();cx.fillStyle='rgba(255,255,255,.3)';cx.beginPath();cx.arc(cx2-2,cy2-3,3,0,Math.PI*2);cx.fill();cx.restore();}
 function drawPortal(p,a){const r=pr(p),cx2=r.x+r.w/2,cy2=r.y+r.h/2,pR=r.w/2-3;const pts=pieces.filter(q=>q.type==='portal'),idx=pts.indexOf(p);let pi=0,f=true,paired=false;if(idx>=0){pi=Math.floor(idx/2);f=idx%2===0;paired=f?idx+1<pts.length:idx-1>=0;}else{pi=Math.floor(pts.length/2);f=pts.length%2===0;paired=false;}const pCols=[['#4488ff','#ff8844'],['#44ff88','#ff44aa'],['#44ddff','#ff4444'],['#ffff44','#aa44ff']],cols=pCols[((pi%pCols.length)+pCols.length)%pCols.length],col=f?cols[0]:cols[1];cx.save();cx.globalAlpha=a||1;cx.save();cx.globalAlpha=(a||1)*.25;cx.fillStyle=col;cx.beginPath();cx.arc(cx2,cy2,pR+5,0,Math.PI*2);cx.fill();cx.restore();cx.fillStyle='#1a1a2e';cx.beginPath();cx.arc(cx2,cy2,pR,0,Math.PI*2);cx.fill();cx.save();cx.translate(cx2,cy2);cx.rotate(anim*3*(f?1:-1));cx.strokeStyle=col;cx.lineWidth=1.5;for(let i=0;i<3;i++){cx.beginPath();cx.arc(0,0,pR*(.3+i*.2),i*Math.PI*2/3,i*Math.PI*2/3+Math.PI*.7);cx.stroke();}cx.restore();if(paired){cx.fillStyle='rgba(255,255,255,.35)';cx.font='bold 8px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText((pi+1)+(f?'A':'B'),cx2,cy2);}else{cx.fillStyle='rgba(255,255,255,.25)';cx.font='8px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('?',cx2,cy2);}cx.strokeStyle=col;cx.lineWidth=1.5;cx.beginPath();cx.arc(cx2,cy2,pR,0,Math.PI*2);cx.stroke();cx.restore();}
 function drawConveyor(p,a){const r=pr(p);cx.save();cx.globalAlpha=a||1;cx.fillStyle='rgba(0,0,0,.3)';rr(r.x+2,r.y+2,r.w,r.h,4);const g=cx.createLinearGradient(r.x,r.y,r.x,r.y+r.h);g.addColorStop(0,'#fdcb6e');g.addColorStop(1,'#c9a63a');cx.fillStyle=g;rr(r.x,r.y,r.w,r.h,4);cx.save();cx.beginPath();cx.rect(r.x,r.y,r.w,r.h);cx.clip();const ds=[{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0},{dx:0,dy:-1}],d=ds[p.rotation%4],sp=12,o=(anim*80)%sp;cx.strokeStyle='rgba(100,70,0,.35)';cx.lineWidth=1.5;if(d.dx!==0){for(let x=-sp;x<r.w+sp;x+=sp){const ax=r.x+x+o*d.dx,ay=r.y+r.h/2;cx.beginPath();cx.moveTo(ax-3*d.dx,ay-4);cx.lineTo(ax,ay);cx.lineTo(ax-3*d.dx,ay+4);cx.stroke();}}else{for(let y=-sp;y<r.h+sp;y+=sp){const ax=r.x+r.w/2,ay=r.y+y+o*d.dy;cx.beginPath();cx.moveTo(ax-4,ay-3*d.dy);cx.lineTo(ax,ay);cx.lineTo(ax+4,ay-3*d.dy);cx.stroke();}}cx.restore();cx.strokeStyle='rgba(255,255,255,.15)';cx.lineWidth=1;cx.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);cx.restore();}
+function drawBlackHole(p,a){const r=pr(p),cx2=r.x+r.w/2,cy2=r.y+r.h/2;cx.save();cx.globalAlpha=a||1;
+  // Event Horizon
+  const g=cx.createRadialGradient(cx2,cy2,r.w*.1,cx2,cy2,r.w*.6);
+  g.addColorStop(0,'#000');g.addColorStop(0.5,'#111');g.addColorStop(1,'transparent');
+  cx.fillStyle=g;cx.beginPath();cx.arc(cx2,cy2,r.w*.6,0,Math.PI*2);cx.fill();
+  // Accretion Disk
+  cx.save();cx.translate(cx2,cy2);cx.rotate(anim*2);
+  cx.strokeStyle='rgba(100,0,200,0.6)';cx.lineWidth=2;
+  for(let i=0;i<3;i++){cx.beginPath();cx.arc(0,0,r.w*(.3+i*.1),i,i+Math.PI);cx.stroke();}
+  cx.restore();
+  // Singularity
+  cx.fillStyle='#000';cx.beginPath();cx.arc(cx2,cy2,r.w*.15,0,Math.PI*2);cx.fill();
+  cx.strokeStyle='#fff';cx.lineWidth=0.5;cx.stroke();
+  cx.restore();}
 
-function drawPiece(p,a){const t=p.type;if(t==='platform')drawPlatform(p,a);else if(t==='ramp')drawRamp(p,a);else if(t==='spring')drawSpring(p,a);else if(t==='fan')drawFan(p,a);else if(t==='bumper')drawBumper(p,a);else if(t==='portal')drawPortal(p,a);else if(t==='conveyor')drawConveyor(p,a);}
+function drawPiece(p,a){const t=p.type;if(t==='platform')drawPlatform(p,a);else if(t==='ramp')drawRamp(p,a);else if(t==='spring')drawSpring(p,a);else if(t==='fan')drawFan(p,a);else if(t==='bumper')drawBumper(p,a);else if(t==='portal')drawPortal(p,a);else if(t==='conveyor')drawConveyor(p,a);else if(t==='blackhole')drawBlackHole(p,a);}
 
 function getSkin(){return SKINS.find(s=>s.id===activeSkin)||SKINS[0];}
 
